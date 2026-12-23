@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cacao, la carte en 3D</title>
+<meta name="description" content="La carte de Cacao à Bordj Bou Arréridj. Tournez les plats en 3D et posez-les sur votre table.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/caveat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/readex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="intro/intro.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="intro" id="intro" aria-hidden="true">
+  <video muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="intro/intro.webp"></video>
+  <div class="intro-ui">
+    <p class="intro-brand"><svg class="mark"><use href="#i-mark"/></svg><span>Cacao</span></p>
+    <p class="intro-skip"><i><b></b></i><span id="intro-say">Touchez pour voir le menu</span></p>
+  </div>
+</div>
+<script>
+/* the opening: three seconds of the café, then the menu. A tap or a key skips it; a weak signal shows the still picture for the same three seconds. */
+(() => {
+  const R = document.documentElement, el = document.getElementById('intro'), v = el.querySelector('video'), bar = document.querySelector('meta[name=theme-color]');
+  let l = ''; try { l = JSON.parse(localStorage.getItem('cacao.lang')); } catch { } l = l || (navigator.language || 'fr').slice(0, 2);
+  const say = { ar: 'المس الشاشة لرؤية القائمة', en: 'Tap to see the menu' }[l]; if (say) document.getElementById('intro-say').textContent = say; if (l === 'ar') el.dir = 'rtl';
+  R.classList.add('intro-on'); bar.content = '#24120b';
+  let done = false, going = false;
+  const finish = () => { if (done) return; done = true; el.classList.add('out'); R.classList.remove('intro-on'); bar.content = '#ffffff'; removeEventListener('keydown', finish); setTimeout(() => { v.pause(); el.remove(); }, 650); };
+  const go = () => { if (going) return; going = true; el.classList.add('playing'); setTimeout(finish, 3000); };
+  el.addEventListener('click', finish); addEventListener('keydown', finish);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); setTimeout(finish, 1500); return; }
+  const n = navigator.connection || {}, still = new Image();
+  v.addEventListener('playing', go, { once: true }); still.onload = () => setTimeout(go, 900); still.src = 'intro/intro.webp'; setTimeout(go, 4000);
+  if (!n.saveData && !/2g|3g/.test(n.effectiveType || '')) { v.src = 'intro/intro.mp4'; const p = v.play(); if (p) p.catch(() => { }); }
+})();
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 600 490"><path d="M95 4C84 3 72 9 61 15C50 20 37 28 28 37C19 46 10 60 6 71C2 82 0 94 5 104C10 115 26 126 37 134C48 142 60 146 71 152C82 158 95 161 105 169C115 177 129 189 132 200C136 211 132 223 126 234C119 245 104 255 93 263C82 272 70 277 59 285C48 292 34 299 25 309C17 319 11 333 8 344C5 355 2 366 6 378C9 389 18 403 27 413C36 423 50 431 61 437C72 443 84 445 96 449C108 454 119 460 130 461C141 462 156 463 164 457C172 450 180 434 179 423C178 412 164 400 157 389C150 378 141 365 139 354C138 343 141 330 147 320C153 310 166 302 177 293C188 283 203 274 211 263C219 252 222 240 224 229C226 217 225 205 223 194C220 182 217 171 211 160C205 149 195 138 185 128C175 117 162 107 151 99C140 90 124 88 117 79C110 71 107 57 108 47C110 37 127 27 125 20C123 13 106 5 95 4Z"/><path d="M255 1C248 2 240 7 232 10C224 13 215 17 207 19C199 21 191 20 183 21C175 22 164 22 158 26C152 31 146 40 146 47C146 54 152 65 158 69C164 73 174 72 182 70C190 69 199 59 207 58C215 57 223 62 231 64C239 67 248 74 256 73C264 71 271 64 276 57C281 50 285 40 286 32C286 24 283 14 278 9C273 3 263 1 255 1Z"/><path d="M229 304C222 306 217 322 213 332C209 342 208 353 206 364C205 375 203 385 202 396C201 407 199 418 203 428C206 438 213 450 222 456C231 461 243 460 254 460C265 461 276 459 286 459C296 459 311 462 317 458C323 454 324 443 320 436C316 429 299 423 291 414C283 405 279 393 275 382C271 371 270 361 267 350C264 339 264 326 257 318C251 310 236 302 229 304Z"/><path d="M353 5C342 8 331 19 322 29C314 39 311 54 302 63C294 72 278 76 272 85C265 95 264 108 264 119C263 130 266 142 270 154C275 165 286 177 291 188C296 199 299 211 300 222C300 233 296 245 293 256C290 267 283 279 283 290C282 301 284 319 291 324C298 329 313 326 324 321C335 316 347 298 358 292C369 286 381 286 392 286C403 285 415 291 426 288C437 286 452 278 459 270C466 261 469 247 468 236C467 225 460 213 455 202C449 191 440 179 435 168C431 157 428 146 428 134C427 122 431 110 432 99C434 87 439 76 437 65C435 54 429 40 421 31C412 22 399 14 388 10C377 6 364 2 353 5Z"/><path d="M526 246C514 246 502 254 491 263C480 271 470 283 460 294C449 305 440 320 429 328C418 337 406 341 394 346C382 350 370 351 359 357C348 363 333 371 330 381C326 391 330 405 336 416C342 427 355 438 366 446C377 454 389 459 401 464C413 469 424 473 436 476C448 478 459 476 471 478C483 480 494 485 506 487C518 488 530 491 541 488C552 485 566 477 575 468C583 459 587 446 589 434C591 422 588 411 587 399C586 387 584 376 583 364C582 352 583 341 583 329C583 317 585 305 582 294C578 283 571 269 562 261C553 253 538 245 526 246Z"/><path d="M499 13C489 15 475 23 472 32C469 41 477 55 481 67C486 79 496 90 498 102C500 113 493 124 491 136C489 147 485 159 485 171C485 183 484 196 489 206C494 216 507 227 517 229C527 230 541 223 551 216C561 209 572 196 580 185C587 174 594 162 597 150C600 138 600 126 599 115C598 104 596 92 590 81C585 70 575 57 566 46C556 36 545 26 534 20C523 15 509 11 499 13Z"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M6.5 14.5h11M8 14.5a4 4 0 0 1 8 0M12 10.5V9"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24"><path d="M3.5 11.5C3.5 9 7.3 7 12 7s8.5 2 8.5 4.5S16.7 16 12 16h-1.5"/><path d="m13 12.8-3 3.2 3 3.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#haut" aria-label="Cacao"><svg class="mark"><use href="#i-mark"/></svg><span>Cacao</span></a>
+  <div class="tools">
+    <button class="size" id="size" type="button" aria-pressed="false" data-i="bigger"><b>A</b><small>A</small></button>
+    <div class="langs" role="group" aria-label="Langue">
+      <button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="ar" lang="ar">ع</button><button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="haut">
+  <div class="tabs" id="tabs" role="tablist" data-i="menus"></div>
+  <div id="menu" role="tabpanel"></div>
+</main>
+
+<footer class="foot">
+  <svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg>
+  <p data-t="allergy"></p>
+  <p><span data-t="open"></span><br><a id="insta" target="_blank" rel="noopener">@cacao_coffee_brunch_pastry</a></p>
+</footer>
+
+<button class="bag" id="bag" type="button" hidden><span class="n" id="bag-n"></span><span data-t="myList"></span><strong id="bag-total"></strong></button>
+
+<dialog class="dish" id="dish" aria-labelledby="dish-name">
+  <button class="x" type="button" data-close data-i="back"><svg class="ic"><use href="#i-x"/></svg></button>
+  <div class="stage" id="stage">
+    <div class="floor" aria-hidden="true"></div>
+    <div class="holder" id="holder"></div>
+    <p class="load" id="load"><span data-t="loading"></span><i><b id="bar"></b></i></p>
+    <p class="hint" id="dish-hint"><svg class="ic"><use href="#i-turn"/></svg><span data-t="dragme"></span></p>
+    <button class="step prev" type="button" id="prev" data-i="prevDish"><svg class="ic"><use href="#i-next"/></svg></button>
+    <button class="step next" type="button" id="next" data-i="nextDish"><svg class="ic"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="panel">
+    <div class="line"><h2 id="dish-name"></h2><p class="price" id="dish-price"></p></div>
+    <p class="desc" id="dish-desc"></p>
+    <button class="btn go wide" type="button" id="ar"><svg class="ic"><use href="#i-table"/></svg><span data-t="seeTable"></span></button>
+    <button class="btn line2 wide" type="button" id="add"></button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="guide" aria-labelledby="guide-t">
+  <h2 id="guide-t" data-t="arTitle"></h2>
+  <div class="demo" aria-hidden="true"><div class="d-floor"></div><div class="d-dish"></div><div class="d-phone"><i></i></div></div>
+  <ol><li data-t="ar1"></li><li data-t="ar2"></li><li data-t="ar3"></li></ol>
+  <button class="btn go wide" type="button" id="cam"><span data-t="openCam"></span></button>
+  <button class="btn line2 wide" type="button" data-close><span data-t="notNow"></span></button>
+</dialog>
+
+<dialog class="sheet" id="noar" aria-labelledby="noar-t">
+  <h2 id="noar-t"></h2><p id="noar-p"></p><div id="noar-qr"></div>
+  <button class="btn go wide" type="button" data-close><span data-t="ok"></span></button>
+</dialog>
+
+<dialog class="sheet list" id="list" aria-labelledby="list-t">
+  <div class="line"><h2 id="list-t" data-t="myList"></h2><button class="x" type="button" data-close data-i="back"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <p class="show" id="list-show"></p>
+  <ul id="list-items"></ul>
+  <p class="total"><span data-t="total"></span><strong id="list-total"></strong></p>
+  <button class="link" type="button" id="clear" data-t="clear"></button>
+</dialog>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<script src="menu-data.js"></script>
+<script src="3d/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

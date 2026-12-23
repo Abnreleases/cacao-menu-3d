@@ -1,0 +1,19 @@
+# Only what is listed here is ever published. Everything else in this folder stays on this computer.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/vercel.json
+!/site/
+!/equipe/
+!/produits-3d/
+.vercel
+.env*
+# made again at every publication
+/site/equipe/m/
+/site/equipe/list.json
+# working files that do not belong here
+*.blend
+*.blend1
+Thumbs.db
+.DS_Store

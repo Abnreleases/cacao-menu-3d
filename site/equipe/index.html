@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cacao, modèles 3D de l'équipe</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+main{max-width:1180px;margin:auto;padding:28px var(--pad) 0}
+.top small{color:var(--soft);font-size:.9375rem}
+h1{font-size:2.5rem}
+.lead{color:var(--soft);max-width:60ch;margin:10px 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:36px 28px;padding:0;list-style:none}
+.box{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}
+.box model-viewer{width:100%;height:100%;--poster-color:transparent;background:none}
+.num{position:absolute;z-index:2;left:12px;top:12px;min-width:46px;height:46px;padding:0 10px;border-radius:12px;background:var(--pist);font:400 1.9rem/46px var(--brush);text-align:center;pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:64px 26px 26px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--cocoa);background:#fff;font-weight:500}
+.go{background:var(--pist);border-color:var(--pist)}
+.box .ar{position:absolute;right:12px;bottom:12px}
+h2{font-size:1.6rem;margin:14px 0 4px;overflow-wrap:anywhere}
+.meta{color:var(--soft);font-size:.9375rem}
+.note{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--tile);font-size:.9375rem}
+.note.bad{background:#f7dcd3}
+.f{display:grid;grid-template-columns:1fr 112px;gap:10px;margin-top:12px}
+.f label{font-size:.875rem;color:var(--soft)}
+.f input{display:block;width:100%;height:48px;margin-top:3px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:1rem;color:var(--cocoa);background:#fff}
+.f input:focus{border-color:var(--cocoa);outline:0}
+.f .w{grid-column:1/-1}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px max(var(--pad),calc(50% - 570px)) calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--cocoa)}
+.empty{padding:48px 24px;border-radius:16px;border:1.5px solid var(--line);text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img class="mark" src="/mark.svg" alt=""><span>Cacao</span></a><small>Page de l'équipe</small></header>
+<main>
+  <h1>Modèles 3D envoyés</h1>
+  <p class="lead" id="lead">Chaque modèle garde toujours le même numéro. Les clients ne voient pas cette page dans le menu.</p>
+  <ol class="grid" id="grid"></ol>
+</main>
+<div class="bar" id="bar" hidden><span id="count"></span><button class="btn go" id="copy" type="button">Copier la liste</button></div>
+<script type="module">
+const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const KEY = 'cacao.equipe'; let notes = {}; try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
+const mb = n => (n / 1048576).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' Mo', AUTO = 12 * 1048576, save = navigator.connection?.saveData;
+/* Kiri calls every export 3DModel.glb: the folder's name says more */
+const title = f => { const p = f.replace(/\.\w+$/, '').split('/'), last = p.pop(); return (/^(3d)?model[\s()\d_-]*$/i.test(last) && p.length ? p.pop() : last).replace(/[-_]+/g, ' '); };
+let lib; const load = () => lib ||= import('/vendor/model-viewer.min.js');
+
+function view(box, m) {
+  const v = document.createElement('model-viewer'), a = { src: `/equipe/m/${m.id}.glb`, alt: `Modèle ${m.n}`, 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'shadow-intensity': '.6', 'tone-mapping': 'neutral', ar: '', 'ar-modes': 'webxr scene-viewer quick-look' };
+  for (const k in a) v.setAttribute(k, a[k]); const b = el('button', 'btn go ar', 'Voir sur ma table'); b.slot = 'ar-button'; v.append(b);
+  const wait = el('div', 'msg', 'Le modèle arrive…'); wait.style.pointerEvents = 'none'; box.querySelector('.msg')?.remove(); box.append(v, wait); load().catch(() => fail());
+  const fail = () => { v.remove(); wait.textContent = "Ce modèle ne s'ouvre pas. Exportez-le à nouveau en GLB."; };
+  v.addEventListener('load', () => { wait.remove(); const d = v.getDimensions(), c = [d.x, d.z, d.y].map(x => x * 100), t = x => x.toLocaleString('fr', { maximumFractionDigits: x < 10 ? 1 : 0 }); box.parentNode.querySelector('.dim').textContent = `Taille : ${t(c[0])} × ${t(c[1])} cm, hauteur ${t(c[2])} cm`; if (Math.max(...c) > 60 || Math.max(...c) < 4) box.parentNode.querySelector('.f').before(el('p', 'note', 'Taille à corriger : mesurez le plat et réglez le modèle à sa vraie taille, sinon il sera faux sur la table.')); });
+  v.addEventListener('error', fail);
+}
+const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); view(e.target, e.target._m); } }), { rootMargin: '200px' });
+
+function card(m) {
+  const li = el('li'), box = el('div', 'box stage'); box._m = m; box.append(el('span', 'num', m.n)); li.append(box);
+  if (m.bad) box.append(el('p', 'msg', 'Pas de modèle à montrer'));
+  else if (m.size > AUTO || save) { const w = el('div', 'msg'), b = el('button', 'btn', `Ouvrir (${mb(m.size)})`); b.onclick = () => view(box, m); w.append(b); box.append(w); }
+  else near.observe(box);
+  li.append(el('h2', '', title(m.file)));
+  const day = m.when && new Date(m.when).toLocaleString('fr', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  li.append(el('p', 'meta', [m.who && `Par ${m.who}`, day, mb(m.size)].filter(Boolean).join(', ')), el('p', 'meta dim', ''));
+  if (m.bad || m.warn) li.append(el('p', 'note' + (m.bad ? ' bad' : ''), m.bad || m.warn));
+  const f = el('div', 'f'), n = notes[m.file] ||= {};
+  for (const [k, t, c, mode] of [['name', 'Nom du plat', '', 'text'], ['price', 'Prix (DA)', '', 'numeric'], ['info', 'Ingrédients', 'w', 'text']]) {
+    const l = el('label', c, t), i = el('input'); i.value = n[k] || ''; i.inputMode = mode; i.autocomplete = 'off'; i.oninput = () => { n[k] = i.value.trim(); try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch { } count(); }; l.append(i); f.append(l);
+  }
+  li.append(f); return li;
+}
+let list = []; const count = () => { $('#count').textContent = `${list.filter(m => notes[m.file]?.name).length} sur ${list.length} avec un nom`; };
+$('#copy').onclick = async () => {
+  const t = list.map(m => { const n = notes[m.file] || {}; return `${m.n}. ${n.name || '(sans nom)'} | ${n.price ? n.price + ' DA' : 'prix ?'} | ${n.info || 'ingrédients ?'} | ${m.file}`; }).join('\n'), b = $('#copy');
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Liste copiée'; setTimeout(() => b.textContent = 'Copier la liste', 2000); } catch { prompt('Copiez ce texte :', t); }
+};
+try {
+  list = await (await fetch('/equipe/list.json', { cache: 'no-cache' })).json();
+  if (list.length) { $('#lead').append(' Écrivez le nom, le prix et les ingrédients sous chaque modèle, puis copiez la liste. Ce que vous écrivez reste sur cet appareil.'); $('#grid').append(...list.map(card)); $('#bar').hidden = false; count(); }
+  else $('#grid').replaceWith(el('p', 'empty', "Aucun modèle pour l'instant. Le premier fichier GLB envoyé dans le dossier produits-3d apparaîtra ici."));
+} catch { $('#grid').replaceWith(el('p', 'empty', "La liste ne s'est pas chargée. Vérifiez la connexion et rechargez la page.")); }
+</script>
+</body>
+</html>

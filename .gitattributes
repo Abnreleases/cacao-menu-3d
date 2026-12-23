@@ -1,0 +1,5 @@
+*.glb binary
+*.webp binary
+*.mp4 binary
+*.woff2 binary
+* -text
