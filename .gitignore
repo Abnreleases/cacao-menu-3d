@@ -3,10 +3,19 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/CLAUDE.md
 !/vercel.json
 !/site/
 !/equipe/
+!/outils/
 !/produits-3d/
+/produits-3d/*
+!/produits-3d/*.glb
+!/produits-3d/.gitkeep
+!/a-traiter/
+/a-traiter/*
+!/a-traiter/.gitkeep
+__pycache__/
 .vercel
 .env*
 # made again at every publication
