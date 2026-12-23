@@ -9,14 +9,14 @@ Le but : un client pose le plat sur sa table en 3D et croit voir le vrai. Seulem
 1. **Utilisez `outils/detourer.py`. N'écrivez pas votre propre script Blender** et ne découpez pas à la main. L'outil a été réglé sur de vrais scans du café. Un script refait de zéro prend des heures et donne moins bien.
 2. **`git pull --rebase` avant chaque séance.** L'outil s'améliore souvent.
 3. **Regardez les images, pas les chiffres.** « Terminé sans erreur » ne veut rien dire. Ouvrez la planche `.png` à chaque essai et décrivez-vous ce que vous voyez avant de décider.
-4. **Comparez toujours avec le scan d'origine.** C'est la seule façon de savoir si un défaut vient de Kiri ou du nettoyage.
+4. **Comparez toujours avec le scan d'origine.** Ajoutez `--comparer` : l'outil écrit `..._compare.png`, avec le scan en haut et le résultat en bas, vus du même endroit. C'est la seule façon de savoir si un défaut vient de Kiri ou du nettoyage.
 5. **Changez une seule chose à la fois**, relancez, regardez. Sinon on ne sait pas ce qui a marché.
 6. **Quatre essais au maximum par plat.** Après, le problème est dans le scan : demandez-en un nouveau.
 
 ## Travailler vite
 
 - Tout le nettoyage tient en **une commande**. Comptez une à deux minutes.
-- Lancez-la avec un délai d'au moins 3 minutes. Un traitement coupé au milieu ne laisse aucun fichier utile.
+- Lancez-la avec un délai d'au moins 5 minutes. Un traitement coupé au milieu ne laisse aucun fichier utile.
 - Deux plats en même temps au maximum, sinon tout ralentit.
 - Affichez seulement les lignes utiles : `| grep -aE "^>>|ERREUR|Error"`.
 - N'ouvrez pas Blender avec sa fenêtre, n'installez pas d'extension, ne téléchargez pas de modèle. Rien de tout cela n'est nécessaire.
@@ -39,7 +39,7 @@ Puis ouvrez la page de l'équipe et tournez le plat avec la souris, de près. Ce
 
 ## Trouver d'où vient un défaut
 
-Regardez le même endroit de trois façons : le scan d'origine, le résultat, et la forme seule, sans la photo.
+Regardez le même endroit dans le scan d'origine et dans le résultat, avec `--comparer`.
 
 | Ce que vous voyez | D'où ça vient | Ce qu'il faut faire |
 |---|---|---|
@@ -61,6 +61,8 @@ Partez toujours **sans option**, sauf `--diametre`. Ajoutez une option seulement
 - Mauvais côté devant : `--tourner 90`, `180` ou `270`.
 - Trop sombre ou trop clair : `--lumiere 1.1` ou `0.92`. Pas au-delà.
 - Couleurs trop fortes : `--couleurs 1`.
+- La nourriture paraît délavée ou change de couleur d'un côté : `--studio 0.5`, puis `0`. C'est la force avec laquelle l'outil égalise la lumière du café.
+- Assiette à bord relevé mal reconnue : `--forme creuse`. Assiette plate prise pour une creuse : `--forme plate`. L'outil écrit `assiette creuse` quand il en trouve une.
 
 Si l'outil échoue vraiment, **ne modifiez pas `outils/`** et n'inventez pas une autre méthode. Notez le nom du scan, la commande, et ce qu'on voit sur la planche, et envoyez le tout au propriétaire avec le scan d'origine. Il corrigera l'outil pour tout le monde.
 
@@ -72,10 +74,10 @@ Pour comprendre un résultat, pas pour le refaire.
 2. Il trouve la table, redresse le scan, puis repère l'objet posé dessus.
 3. Il suit le bord de l'assiette sur 360 directions et s'arrête où sa couleur s'arrête.
 4. Il jette la table, le carton et le dessous scanné.
-5. Il lisse la porcelaine. **La forme de la nourriture n'est jamais changée.**
-6. Il égalise la lumière en prenant l'assiette comme repère.
+5. Il lisse la porcelaine et garde le vrai bord des assiettes creuses. **La forme de la nourriture n'est jamais changée.**
+6. Il mesure d'où venait la lumière du café et l'égalise. Il efface les ombres dures de l'assiette, garde les miettes et la sauce, et pose une ombre douce sous le plat.
 7. Il range la photo dans une seule image propre.
-8. Il fabrique un dessous d'assiette neuf, met la vraie taille et pose le plat à zéro.
+8. Il rend la surface mate, car les vrais reflets sont déjà dans la photo. Il fabrique un dessous d'assiette neuf, met la vraie taille et pose le plat à zéro.
 
 ## Un bon scan vaut mieux que dix essais
 

@@ -33,14 +33,14 @@ Demandez **une seule fois**, dans un seul message :
 Nom du résultat : `prenom-numero.glb`, en minuscules et sans accent, avec le premier numéro libre (par exemple `zineddine-3.glb`). Les noms déjà pris : `git ls-tree --name-only HEAD produits-3d/`. Le dossier `produits-3d` peut manquer sur le PC, c'est normal : les plats des autres ne sont pas téléchargés.
 
 ```
-"CHEMIN/DE/blender" -b --factory-startup -P outils/detourer.py -- "a-traiter/3DModel.glb" "a-traiter/propre/zineddine-3.glb" --diametre 27
+"CHEMIN/DE/blender" -b --factory-startup -P outils/detourer.py -- "a-traiter/3DModel.glb" "a-traiter/propre/zineddine-3.glb" --diametre 27 --comparer
 ```
 
-Comptez environ une minute. L'outil enlève la table et le carton, redresse le plat, coupe au bord de l'assiette, lisse la porcelaine, égalise la lumière, refait le dessous et met la vraie taille. La nourriture n'est jamais modifiée. Il écrit le `.glb`, une planche `.png` et des mesures `.json`.
+Comptez une à trois minutes selon l'ordinateur, et donnez à la commande un délai d'au moins 5 minutes. L'outil enlève la table et le carton, redresse le plat, coupe au bord de l'assiette, lisse la porcelaine, égalise la lumière, refait le dessous et met la vraie taille. La nourriture n'est jamais modifiée. Il écrit le `.glb`, une planche `.png` et des mesures `.json`.
 
 ## 4. Regarder la planche. Obligatoire
 
-**Ouvrez le `.png` et regardez-le vraiment**, même si l'outil n'a rien signalé. En haut : devant, droite, derrière, gauche. En bas : dessus, côté, dessous.
+**Ouvrez le `.png` et le `_compare.png`, et regardez-les vraiment**, même si l'outil n'a rien signalé. En haut : devant, droite, derrière, gauche. En bas : dessus, côté, dessous.
 
 | Ce que vous voyez | À faire |
 |---|---|

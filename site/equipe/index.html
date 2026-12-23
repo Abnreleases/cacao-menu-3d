@@ -15,6 +15,7 @@ h1{font-size:2.5rem}
 .lead{color:var(--soft);max-width:60ch;margin:10px 0 28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:36px 28px;padding:0;list-style:none}
 .box{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}
+.box.stage::before{display:none}
 .box model-viewer{width:100%;height:100%;--poster-color:transparent;background:none}
 .num{position:absolute;z-index:2;left:12px;top:12px;min-width:46px;height:46px;padding:0 10px;border-radius:12px;background:var(--pist);font:400 1.9rem/46px var(--brush);text-align:center;pointer-events:none}
 .msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:64px 26px 26px}
