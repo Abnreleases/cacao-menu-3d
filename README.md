@@ -17,7 +17,7 @@ Vous donnez le fichier Kiri. Claude enlève le fond, garde le plat et son assiet
 Télécharge ce projet dans ce dossier, puis lis son CLAUDE.md et prépare tout ce qu'il faut :
 git clone --filter=blob:none --sparse https://github.com/Abnreleases/cacao-menu-3d.git
 cd cacao-menu-3d
-git sparse-checkout set produits-3d outils a-traiter equipe
+git sparse-checkout set outils a-traiter
 ```
 
 ### Pour chaque plat

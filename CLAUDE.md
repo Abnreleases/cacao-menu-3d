@@ -28,7 +28,7 @@ Demandez **une seule fois**, dans un seul message :
 
 ## 3. Nettoyer
 
-Nom du résultat : `prenom-numero.glb`, en minuscules et sans accent, avec le premier numéro libre dans `produits-3d/` (par exemple `zineddine-3.glb`).
+Nom du résultat : `prenom-numero.glb`, en minuscules et sans accent, avec le premier numéro libre (par exemple `zineddine-3.glb`). Les noms déjà pris : `git ls-tree --name-only HEAD produits-3d/`. Le dossier `produits-3d` peut manquer sur le PC, c'est normal : les plats des autres ne sont pas téléchargés.
 
 ```
 "CHEMIN/DE/blender" -b --factory-startup -P outils/detourer.py -- "a-traiter/3DModel.glb" "a-traiter/propre/zineddine-3.glb" --diametre 27
@@ -57,14 +57,15 @@ Recommencez jusqu'à ce que tout soit bon : seulement le plat et l'assiette, bor
 ## 5. Envoyer
 
 ```
+mkdir -p produits-3d
 cp a-traiter/propre/zineddine-3.glb produits-3d/
-git add produits-3d/zineddine-3.glb
+git add --sparse produits-3d/zineddine-3.glb
 git commit -m "Ajoute zineddine-3 (cheesecake, assiette 27 cm)"
 git pull --rebase
 git push
 ```
 
-- Avant le commit, `git status` ne doit montrer que les nouveaux fichiers de `produits-3d/`.
+- Avant le commit, `git status` ne doit montrer que les nouveaux fichiers de `produits-3d/`. N'ajoutez jamais tout avec `git add -A` ou `git add .`.
 - Si le push est refusé parce que quelqu'un a envoyé entre-temps : `git pull --rebase`, puis `git push`. **Jamais de `--force`.**
 - S'il demande une connexion, la personne se connecte elle-même à GitHub dans son navigateur. Ne demandez jamais un mot de passe ou un code. Une erreur 403 veut dire que l'invitation GitHub n'est pas encore acceptée.
 - Connexion lente (erreur 408) : envoyez un plat par commit et par push.
