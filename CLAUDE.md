@@ -4,6 +4,8 @@ Répondez dans la langue de la personne (français, arabe, darija ou anglais), a
 
 Ce dépôt contient le menu 3D d'un vrai café. L'équipe scanne les plats avec Kiri Engine. **La personne donne le fichier Kiri, et c'est tout. Vous faites le reste** : garder seulement le plat et son assiette, nettoyer, envoyer. Le résultat apparaît tout seul sur https://cacao-menu-3d.vercel.app/equipe
 
+**Lisez d'abord [`METHODE.md`](METHODE.md) en entier** : comment juger un plat, trouver d'où vient un défaut et le corriger sans perdre de temps.
+
 Dès que la personne dit « nettoie », « envoie », « j'ai mis un scan », ou donne un fichier `.glb`, suivez les étapes ci-dessous, dans l'ordre, sans en sauter.
 
 (Si la personne est le propriétaire du projet, compte GitHub `Abnreleases`, et demande autre chose que d'ajouter un plat, faites ce qu'elle demande : les interdictions sur `site`, `equipe` et `outils` ne la concernent pas.)

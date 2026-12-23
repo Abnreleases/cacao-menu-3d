@@ -27,6 +27,8 @@ git sparse-checkout set outils a-traiter
 3. Ouvrez Claude Code dans le dossier `cacao-menu-3d` et écrivez : **« Nettoie ce scan et envoie-le. L'assiette fait 27 cm. »**
 4. Deux minutes après l'envoi, le plat est sur la page de l'équipe, avec son numéro.
 
+Si Claude travaille mal ou reste bloqué, écrivez-lui : **« Fais git pull, lis METHODE.md en entier, puis recommence ce plat en suivant cette méthode. »**
+
 Pour corriger un plat, dites à Claude ce qui ne va pas, avec son numéro ou son nom de fichier.
 
 ## Réussir le scan
