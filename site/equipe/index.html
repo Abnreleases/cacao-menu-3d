@@ -33,6 +33,10 @@ h2{font-size:1.6rem;margin:14px 0 4px;overflow-wrap:anywhere}
 .f .w{grid-column:1/-1}
 .bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px max(var(--pad),calc(50% - 570px)) calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--cocoa)}
 .bar[hidden]{display:none}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+.jump a{display:grid;place-content:center;min-width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--cocoa);text-decoration:none;font-weight:500}
+.jump a:hover,.jump a:focus-visible{background:var(--pist);border-color:var(--pist)}
+.grid li{scroll-margin-top:20px}
 .empty{padding:48px 24px;border-radius:16px;border:1.5px solid var(--line);text-align:center}
 </style>
 </head>
@@ -41,6 +45,8 @@ h2{font-size:1.6rem;margin:14px 0 4px;overflow-wrap:anywhere}
 <main>
   <h1>Modèles 3D envoyés</h1>
   <p class="lead" id="lead">Chaque modèle garde toujours le même numéro. Les clients ne voient pas cette page dans le menu.</p>
+  <nav class="jump" id="jump" aria-label="Aller au numéro" hidden></nav>
+  <p class="empty" id="wait" role="status">La liste arrive…</p>
   <ol class="grid" id="grid"></ol>
 </main>
 <div class="bar" id="bar" hidden><span id="count"></span><button class="btn go" id="copy" type="button">Copier la liste</button></div>
@@ -50,23 +56,51 @@ const KEY = 'cacao.equipe'; let notes = {}; try { notes = JSON.parse(localStorag
 const mb = n => (n / 1048576).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' Mo', AUTO = 12 * 1048576, save = navigator.connection?.saveData;
 /* Kiri calls every export 3DModel.glb: the folder's name says more */
 const title = f => { const p = f.replace(/\.\w+$/, '').split('/'), last = p.pop(); return (/^(3d)?model[\s()\d_-]*$/i.test(last) && p.length ? p.pop() : last).replace(/[-_]+/g, ' '); };
-let lib; const load = () => lib ||= import('/vendor/model-viewer.min.js');
+let lib; const load = () => lib ||= import('/vendor/model-viewer.min.js').catch(e => { lib = null; throw e; });
+const say = (box, t, again) => { let w = box.querySelector('.msg'); if (!w) box.append(w = el('div', 'msg')); w.replaceChildren(el('span', '', t)); w.style.pointerEvents = again ? '' : 'none'; if (again) { const b = el('button', 'btn', 'Réessayer'); b.onclick = () => { box._state = 0; box._tries = 0; say(box, 'Le modèle arrive…'); pump(); }; w.append(b); } };
 
-function view(box, m) {
-  const v = document.createElement('model-viewer'), a = { src: `/equipe/m/${m.id}.glb`, alt: `Modèle ${m.n}`, 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'shadow-intensity': '.6', 'tone-mapping': 'neutral', ar: '', 'ar-modes': 'webxr scene-viewer quick-look' };
+load().catch(() => {});
+
+/* A slow line cannot carry every dish at once: only the ones on screen, two at a time */
+const seen = new Set();
+const pump = () => {
+  const mid = innerHeight / 2, off = b => { const q = b.getBoundingClientRect(); return Math.abs((q.top + q.bottom) / 2 - mid); };
+  for (const box of [...seen].filter(b => !b._state).sort((a, b) => off(a) - off(b))) { if ([...seen].filter(b => b._state === 1).length >= 2) return; get(box); }
+};
+async function get(box) {
+  const m = box._m, stop = box._stop = new AbortController(); let quiet; box._state = 1; box._part = 0;
+  const alive = () => { clearTimeout(quiet); quiet = setTimeout(() => stop.abort('slow'), 25000); };
+  try {
+    await Promise.race([load(), new Promise(r => setTimeout(r, 8000))]); stop.signal.throwIfAborted();   // the viewer itself comes first
+    alive(); const res = await fetch(`/equipe/m/${m.id}.glb`, { signal: stop.signal }); if (!res.ok) throw Error(res.status);
+    const rd = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; box._part = got / m.size; alive(); say(box, `Le modèle arrive… ${Math.min(99, Math.round(box._part * 100))} %`); }
+    clearTimeout(quiet); say(box, 'Le modèle s’ouvre…'); await load(); box._state = 2; view(box, m, URL.createObjectURL(new Blob(parts, { type: 'model/gltf-binary' })));
+  } catch {
+    if (stop.signal.reason === 'away') { box._state = 0; say(box, 'Le modèle arrive…'); }
+    else if ((box._tries = (box._tries || 0) + 1) < 4) { box._state = 0; say(box, 'Connexion lente, nouvel essai…'); }
+    else { box._state = 3; say(box, 'La connexion est trop lente pour ce modèle.', true); }
+  } finally { clearTimeout(quiet); setTimeout(pump, 300); }
+}
+
+function view(box, m, src) {
+  const v = document.createElement('model-viewer'), a = { src, alt: `Modèle ${m.n}`, 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'shadow-intensity': '.6', 'tone-mapping': 'neutral', ar: '', 'ar-modes': 'webxr scene-viewer quick-look' };
   for (const k in a) v.setAttribute(k, a[k]); const b = el('button', 'btn go ar', 'Voir sur ma table'); b.slot = 'ar-button'; v.append(b);
-  const wait = el('div', 'msg', 'Le modèle arrive…'); wait.style.pointerEvents = 'none'; box.querySelector('.msg')?.remove(); box.append(v, wait); load().catch(() => fail());
+  const wait = el('div', 'msg', 'Le modèle arrive…'); wait.style.pointerEvents = 'none'; box.querySelector('.msg')?.remove(); box.append(v, wait);
   const fail = () => { v.remove(); wait.textContent = "Ce modèle ne s'ouvre pas. Exportez-le à nouveau en GLB."; };
-  v.addEventListener('load', () => { wait.remove(); const d = v.getDimensions(), c = [d.x, d.z, d.y].map(x => x * 100), t = x => x.toLocaleString('fr', { maximumFractionDigits: x < 10 ? 1 : 0 }); box.parentNode.querySelector('.dim').textContent = `Taille : ${t(c[0])} × ${t(c[1])} cm, hauteur ${t(c[2])} cm`; if (Math.max(...c) > 60 || Math.max(...c) < 4) box.parentNode.querySelector('.f').before(el('p', 'note', 'Taille à corriger : mesurez le plat et réglez le modèle à sa vraie taille, sinon il sera faux sur la table.')); });
+  v.addEventListener('load', () => { wait.remove(); /* phones open AR from the real address, not from this page's copy */ Object.defineProperty(v, 'src', { get: () => `/equipe/m/${m.id}.glb`, set() { }, configurable: true }); const d = v.getDimensions(), c = [d.x, d.z, d.y].map(x => x * 100), t = x => x.toLocaleString('fr', { maximumFractionDigits: x < 10 ? 1 : 0 }); box.parentNode.querySelector('.dim').textContent = `Taille : ${t(c[0])} × ${t(c[1])} cm, hauteur ${t(c[2])} cm`; if (Math.max(...c) > 60 || Math.max(...c) < 4) box.parentNode.querySelector('.f').before(el('p', 'note', 'Taille à corriger : mesurez le plat et réglez le modèle à sa vraie taille, sinon il sera faux sur la table.')); });
   v.addEventListener('error', fail);
 }
-const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); view(e.target, e.target._m); } }), { rootMargin: '200px' });
+let soon; const near = new IntersectionObserver(es => {
+  for (const { target: b, isIntersecting: on } of es) { if (on) seen.add(b); else { seen.delete(b); if (b._state === 1 && b._part < .5) b._stop.abort('away'); } }
+  clearTimeout(soon); soon = setTimeout(pump, 250);
+});
 
 function card(m) {
-  const li = el('li'), box = el('div', 'box stage'); box._m = m; box.append(el('span', 'num', m.n)); li.append(box);
+  const li = el('li'); li.id = 'n' + m.n; const box = el('div', 'box stage'); box._m = m; box.append(el('span', 'num', m.n)); li.append(box);
   if (m.bad) box.append(el('p', 'msg', 'Pas de modèle à montrer'));
-  else if (m.size > AUTO || save) { const w = el('div', 'msg'), b = el('button', 'btn', `Ouvrir (${mb(m.size)})`); b.onclick = () => view(box, m); w.append(b); box.append(w); }
-  else near.observe(box);
+  else if (m.size > AUTO || save) { const w = el('div', 'msg'), b = el('button', 'btn', `Ouvrir (${mb(m.size)})`); b.onclick = () => { say(box, 'Le modèle arrive…'); near.observe(box); }; w.append(b); box.append(w); }
+  else { say(box, 'Le modèle arrive…'); near.observe(box); }
   li.append(el('h2', '', title(m.file)));
   const day = m.when && new Date(m.when).toLocaleString('fr', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   li.append(el('p', 'meta', [m.who && `Par ${m.who}`, day, mb(m.size)].filter(Boolean).join(', ')), el('p', 'meta dim', ''));
@@ -83,10 +117,16 @@ $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(t); b.textContent = 'Liste copiée'; setTimeout(() => b.textContent = 'Copier la liste', 2000); } catch { prompt('Copiez ce texte :', t); }
 };
 try {
-  list = await (await fetch('/equipe/list.json', { cache: 'no-cache' })).json();
-  if (list.length) { $('#lead').append(' Écrivez le nom, le prix et les ingrédients sous chaque modèle, puis copiez la liste. Ce que vous écrivez reste sur cet appareil.'); $('#grid').append(...list.map(card)); $('#bar').hidden = false; count(); }
+  for (let k = 1; ; k++) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
+    try { const res = await fetch('/equipe/list.json', { cache: 'no-cache', signal: stop.signal }); if (!res.ok) throw Error(res.status); list = await res.json(); break; }
+    catch (e) { if (k > 4) throw e; $('#wait').textContent = 'Connexion lente, nouvel essai…'; }
+    finally { clearTimeout(t); }
+  }
+  $('#wait').remove();
+  if (list.length) { $('#lead').append(' Écrivez le nom, le prix et les ingrédients sous chaque modèle, puis copiez la liste. Ce que vous écrivez reste sur cet appareil.'); $('#grid').append(...list.map(card)); $('#jump').append(...list.map(m => { const a = el('a', '', m.n); a.href = '#n' + m.n; return a; })); $('#jump').hidden = false; $('#bar').hidden = false; count(); if (/^#n\d+$/.test(location.hash)) $(location.hash)?.scrollIntoView(); }
   else $('#grid').replaceWith(el('p', 'empty', "Aucun modèle pour l'instant. Le premier fichier GLB envoyé dans le dossier produits-3d apparaîtra ici."));
-} catch { $('#grid').replaceWith(el('p', 'empty', "La liste ne s'est pas chargée. Vérifiez la connexion et rechargez la page.")); }
+} catch { $('#wait')?.remove(); $('#grid').replaceWith(el('p', 'empty', "La liste ne s'est pas chargée. Vérifiez la connexion et rechargez la page.")); }
 </script>
 </body>
 </html>
